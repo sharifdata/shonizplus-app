@@ -4,6 +4,7 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../data/models.dart';
 import '../../data/stores.dart';
+import '../../play/gift.dart';
 import '../widgets/common.dart';
 import 'checkout_screen.dart';
 import 'login_screen.dart';
@@ -79,6 +80,7 @@ class CartScreen extends StatelessWidget {
               children: [
                 if (data.warning.isNotEmpty) _Notice(data.warning),
                 for (final line in data.lines) _LineTile(line),
+                const GiftCardEditor(),
                 const SizedBox(height: 6),
                 _CouponBox(data),
                 const SizedBox(height: 10),

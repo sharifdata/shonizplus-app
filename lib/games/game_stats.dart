@@ -1,12 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/storage.dart';
+import '../play/progress.dart';
 
-/// Offline game progress: best scores and earned coins (stored on the device).
+/// Offline best scores. Coins live in [Progress]; [coins] mirrors them for game screens.
 class GameStats {
   static final coins = ValueNotifier<int>(0);
 
-  static void load() => coins.value = Prefs.integer('game_coins');
+  static void load() {
+    coins.value = Progress.I.coins;
+    Progress.I.addListener(() => coins.value = Progress.I.coins);
+  }
 
   static int best(String game) => Prefs.integer('best_$game');
 
@@ -18,9 +22,5 @@ class GameStats {
     return record;
   }
 
-  static Future<void> addCoins(int n) async {
-    if (n <= 0) return;
-    coins.value += n;
-    await Prefs.setInt('game_coins', coins.value);
-  }
+  static Future<void> addCoins(int n) => Progress.I.addGameCoins(n);
 }

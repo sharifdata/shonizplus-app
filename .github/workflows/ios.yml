@@ -1,0 +1,72 @@
+name: Build iOS (unsigned IPA)
+
+# Manual only: macOS runners cost more minutes. Run it from the Actions tab.
+# The result is an UNSIGNED .ipa; it must be signed (Apple developer account,
+# or an Iranian iOS store such as Sibche/Anardoni/Sibapp that signs it) before
+# it can be installed on an iPhone.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+          cache: true
+
+      - name: Generate iOS scaffolding
+        run: |
+          flutter create --platforms=ios --org ir.shonizplus --project-name shonizplus_app .
+          rm -f test/widget_test.dart
+          # Bundle id and the name under the icon.
+          sed -i '' 's/ir\.shonizplus\.shonizplusApp/ir.shonizplus.app/g' ios/Runner.xcodeproj/project.pbxproj
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName شونیز پلاس" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName shonizplus" ios/Runner/Info.plist
+          # Portrait only, like Android.
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" ios/Runner/Info.plist
+          # Deep links (shonizplus://) and opening the bank gateway / phone links.
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string shonizplus" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes array" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:0 string https" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:1 string tel" ios/Runner/Info.plist
+
+      - run: flutter pub get
+
+      - name: App icon
+        run: |
+          cat > ios_icons.yaml <<'EOF'
+          flutter_launcher_icons:
+            android: false
+            ios: true
+            image_path: assets/icon/icon.png
+            remove_alpha_ios: true
+          EOF
+          dart run flutter_launcher_icons -f ios_icons.yaml
+
+      - name: Build
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          V=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          cd out && zip -qr "shonizplus-$V-unsigned.ipa" Payload && rm -rf Payload
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shonizplus-ios-unsigned
+          path: out/*.ipa
+          retention-days: 30

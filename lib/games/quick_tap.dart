@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../core/config.dart';
 import '../core/format.dart';
+import '../play/game_over.dart';
 import 'game_stats.dart';
 
 /// «ضربه سریع»: 30 seconds; tap the snacks that pop up, avoid the bombs.
@@ -122,9 +123,20 @@ class _QuickTapScreenState extends State<QuickTapScreen> {
         h.up = false;
       }
     });
-    await GameStats.submit('quick_tap', _score);
+    final record = await GameStats.submit('quick_tap', _score);
     await GameStats.addCoins(_score ~/ 20);
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    await showGameOver(
+      context,
+      game: 'quick_tap',
+      score: _score,
+      unit: 'امتیاز',
+      best: GameStats.best('quick_tap'),
+      coins: _score ~/ 20,
+      record: record && _score > 0,
+      onReplay: _start,
+    );
   }
 
   @override

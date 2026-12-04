@@ -5,6 +5,9 @@ class AppConfig {
   static const apiBase = '$siteUrl/api/';
   static const appName = 'شونیز پلاس';
 
+  /// Public page where friends can download the app (shared in invites).
+  static const appDownloadUrl = 'https://github.com/sharifdata/shonizplus-app/releases';
+
   /// Catalog older than this is refreshed in the background when online.
   static const catalogMaxAge = Duration(minutes: 10);
 }

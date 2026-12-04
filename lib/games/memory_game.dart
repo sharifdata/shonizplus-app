@@ -8,6 +8,7 @@ import '../core/config.dart';
 import '../core/format.dart';
 import '../data/stores.dart';
 import '../ui/widgets/common.dart';
+import '../play/game_over.dart';
 import 'game_stats.dart';
 
 /// «حافظه شونیز»: find the pairs. Uses cached product photos when available,
@@ -135,25 +136,15 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
     final coins = max(5, 40 - _moves);
     await GameStats.addCoins(coins);
     if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(record ? 'رکورد جدید! 🏆' : 'آفرین! 🎉'),
-        content: Text(
-          'همه جفت‌ها را در ${fa(_moves)} حرکت و ${fa(_seconds)} ثانیه پیدا کردید.\n+${fa(coins)} سکه',
-          style: const TextStyle(height: 1.8),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('بستن')),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(c);
-              _newGame();
-            },
-            child: const Text('بازی جدید'),
-          ),
-        ],
-      ),
+    await showGameOver(
+      context,
+      game: 'memory',
+      score: _moves,
+      unit: 'حرکت',
+      best: GameStats.best('memory'),
+      coins: coins,
+      record: record,
+      onReplay: _newGame,
     );
   }
 

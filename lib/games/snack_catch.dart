@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../core/config.dart';
 import '../core/format.dart';
+import '../play/game_over.dart';
 import 'game_stats.dart';
 
 /// «شکار خوراکی»: catch falling Shoniz snacks with the basket, dodge the bombs.
@@ -64,6 +65,7 @@ class SnackCatchGame extends FlameGame {
     _time = 0;
     _spawnIn = 0.8;
     over.value = false;
+    ended.value = null;
     resumeEngine();
   }
 
@@ -143,11 +145,17 @@ class SnackCatchGame extends FlameGame {
     }
   }
 
+  /// Id of the finished play once its stats are saved (null while playing).
+  final ended = ValueNotifier<int?>(null);
+  int _plays = 0;
+  bool lastRecord = false;
+
   Future<void> _gameOver() async {
     over.value = true;
     pauseEngine();
-    await GameStats.submit('snack_catch', score.value);
+    lastRecord = await GameStats.submit('snack_catch', score.value) && score.value > 0;
     await GameStats.addCoins(score.value ~/ 25);
+    ended.value = ++_plays;
   }
 
   void renderFlash(Canvas canvas) {
@@ -400,37 +408,23 @@ class _SnackCatchScreenState extends State<SnackCatchScreen> {
               valueListenable: _game.over,
               builder: (context, over, _) {
                 if (!over) return const SizedBox.shrink();
-                final best = GameStats.best('snack_catch');
-                return Container(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  alignment: Alignment.center,
-                  child: Card(
-                    margin: const EdgeInsets.all(32),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('بازی تمام شد!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-                          const SizedBox(height: 12),
-                          Text('امتیاز شما: ${fa(_game.score.value)}', style: const TextStyle(fontSize: 18)),
-                          Text('بهترین رکورد: ${fa(best)}', style: const TextStyle(color: Brand.muted)),
-                          const SizedBox(height: 8),
-                          Text('+${fa(_game.score.value ~/ 25)} سکه',
-                              style: const TextStyle(color: Brand.gold, fontWeight: FontWeight.w800, fontSize: 16)),
-                          const SizedBox(height: 20),
-                          FilledButton.icon(
-                            onPressed: _game.restart,
-                            icon: const Icon(Icons.replay_rounded),
-                            label: const Text('دوباره بازی کن'),
+                return ValueListenableBuilder(
+                  valueListenable: _game.ended,
+                  builder: (context, plays, _) => Container(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    alignment: Alignment.center,
+                    child: plays == null
+                        ? const SizedBox.shrink()
+                        : GameOverPanel(
+                            key: ValueKey(plays),
+                            game: 'snack_catch',
+                            score: _game.score.value,
+                            unit: 'امتیاز',
+                            best: GameStats.best('snack_catch'),
+                            coins: _game.score.value ~/ 25,
+                            record: _game.lastRecord,
+                            onReplay: _game.restart,
                           ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('خروج'),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 );
               },

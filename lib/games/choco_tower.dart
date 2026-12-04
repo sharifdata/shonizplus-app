@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../core/config.dart';
 import '../core/format.dart';
+import '../play/game_over.dart';
 import 'game_stats.dart';
 
 /// «برج شکلات»: one-tap stacking game.
@@ -151,6 +152,7 @@ class ChocoTowerGame extends FlameGame {
         _place();
       case TowerState.over:
         if (_clock - _overAt > 0.6) {
+          ended.value = null;
           _reset();
           state.value = TowerState.playing;
         }
@@ -214,9 +216,15 @@ class ChocoTowerGame extends FlameGame {
     state.value = TowerState.over;
     _overAt = _clock;
     HapticFeedback.heavyImpact();
-    await GameStats.submit('choco_tower', score.value);
+    lastRecord = await GameStats.submit('choco_tower', score.value) && score.value > 0;
     await GameStats.addCoins(score.value ~/ 3);
+    ended.value = ++_plays;
   }
+
+  /// Id of the finished play once its stats are saved (null while playing).
+  final ended = ValueNotifier<int?>(null);
+  int _plays = 0;
+  bool lastRecord = false;
 
   int get coinsEarned => score.value ~/ 3;
 
@@ -530,36 +538,27 @@ class _ChocoTowerScreenState extends State<ChocoTowerScreen> {
                 );
               }
               if (state != TowerState.over) return const SizedBox.shrink();
-              final best = GameStats.best('choco_tower');
-              final record = _game.score.value > 0 && _game.score.value >= best;
-              return IgnorePointer(
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  alignment: Alignment.center,
-                  child: Card(
-                    margin: const EdgeInsets.all(36),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            record ? 'رکورد جدید! 🏆' : 'برج ریخت! 🍫',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              return ValueListenableBuilder(
+                valueListenable: _game.ended,
+                builder: (context, play, _) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _game.tap,
+                  child: Container(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    alignment: Alignment.center,
+                    child: play == null
+                        ? const SizedBox.shrink()
+                        : GameOverPanel(
+                            key: ValueKey(play),
+                            game: 'choco_tower',
+                            score: _game.score.value,
+                            unit: 'طبقه',
+                            best: GameStats.best('choco_tower'),
+                            coins: _game.coinsEarned,
+                            record: _game.lastRecord,
+                            title: _game.lastRecord ? 'رکورد جدید!' : 'برج ریخت!',
+                            onReplay: _game.tap,
                           ),
-                          const SizedBox(height: 12),
-                          Text('${fa(_game.score.value)} طبقه',
-                              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Brand.red)),
-                          Text('بهترین: ${fa(best)}', style: const TextStyle(color: Brand.muted)),
-                          const SizedBox(height: 8),
-                          Text('+${fa(_game.coinsEarned)} سکه',
-                              style: const TextStyle(color: Brand.gold, fontWeight: FontWeight.w800, fontSize: 16)),
-                          const SizedBox(height: 18),
-                          const Text('برای بازی دوباره ضربه بزن',
-                              style: TextStyle(fontWeight: FontWeight.w700, color: Brand.ink)),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
               );

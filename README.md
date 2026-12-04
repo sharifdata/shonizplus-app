@@ -3,7 +3,7 @@
 Native Flutter app for [shonizplus.ir](https://shonizplus.ir). It talks to the existing Django REST API
 (`/api/`, documented at `/api/docs/`). **No backend changes are needed.**
 
-## Features (v1.0.0)
+## Features (v1.1.0)
 
 - **Shop:** home (slider, categories, discounts, bestsellers, new arrivals), categories, product page
   (variants, specs, rating), sorting and filters.
@@ -22,6 +22,16 @@ Native Flutter app for [shonizplus.ir](https://shonizplus.ir). It talks to the e
 - **Games (fully offline, Flame engine):** «برج شکلات» (one-tap chocolate stacking), «شکار خوراکی» (catch),
   «حافظه شونیز» (memory), «ضربه سریع» (tap).
   Each game earns coins stored on the device.
+
+- **Game world (v1.1):** player card (avatar, level/XP, coins, daily streak), daily chest, daily and weekly
+  missions, badges, confetti celebrations. All progress is stored on the device (`lib/play/progress.dart`).
+- **Leaderboards and challenges:** weekly / all-time boards per game, end-of-game panel with weekly rank,
+  "challenge friends" share card (image + text + invite code). Uses the server endpoints `/api/play/*`
+  (Django app `play`, branch `parsa/app-play` of the main repo). Without them, the app keeps working
+  offline and queues scores until the endpoints exist and the user logs in.
+- **Invites:** the user's referral coupon is the invite code (friend gets the first-order discount).
+- **Gift mode:** "send as a gift" from the product page or the cart, with a card theme, recipient name and
+  message. It is sent to the shop in the order notes (no backend change).
 
 ## Project layout
 
@@ -77,10 +87,21 @@ when it opens, when it resumes, and every 5 minutes while it is open.
 Flutter SDK in `lib/services/notifications.dart`. Use the user's phone number as the provider's custom ID
 so the dashboard can target a single customer.
 
+## iOS
+
+`.github/workflows/ios.yml` (manual: Actions → "Build iOS (unsigned IPA)" → Run workflow) builds an
+**unsigned** `.ipa` on a macOS runner. An iPhone only installs signed apps, so one of these is needed:
+
+1. An Iranian iOS app store (Sibche, Anardoni, Sibapp...): upload the unsigned IPA; the store signs and
+   distributes it (check each store's current terms and price).
+2. Apple Developer account (99 USD/year) → TestFlight / App Store; needs a Mac or a CI signing setup
+   (certificate + provisioning profile as secrets).
+3. Meanwhile: the website (shonizplus.ir) can be added to the iPhone home screen from Safari.
+
 ## Cafe Bazaar checklist
 
 - [ ] Release keystore + secrets (above)
-- [ ] Bump `version:` in `pubspec.yaml` for every upload (`1.0.1+2`, ...)
+- [ ] Bump `version:` in `pubspec.yaml` for every upload (`1.1.0+3`, ...)
 - [ ] Screenshots, description and privacy policy URL (`/api/privacy-policy/` content exists on the site)
 - [ ] Physical goods are paid through the shop's own gateways. Bazaar in-app billing is only for digital goods.
   Check the current Bazaar policy before submitting.

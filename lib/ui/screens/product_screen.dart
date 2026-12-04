@@ -4,7 +4,9 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../data/models.dart';
 import '../../data/stores.dart';
+import '../../play/gift.dart';
 import '../widgets/common.dart';
+import '../widgets/fun.dart';
 import '../widgets/product_card.dart';
 import 'product_list_screen.dart';
 
@@ -310,10 +312,40 @@ class _BuyBar extends StatelessWidget {
               label: const Text('افزودن به سبد'),
             );
           }
-          return Row(
+          final row = Row(
             children: [
               Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: action)),
               PriceView(price: price, finalPrice: finalPrice, discountPercent: percent, big: true),
+            ],
+          );
+          if (!inStock || vid == null) return row;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Bouncy(
+                onTap: busy
+                    ? null
+                    : () async {
+                        if (qty == 0) await addToCart(context, vid);
+                        await Gift.I.update(enabled: true);
+                        if (!context.mounted || cart.qtyOf(vid) == 0) return;
+                        Navigator.of(context).popUntil((r) => r.isFirst);
+                        shellTab.value = 3;
+                      },
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [Fun.pink, Fun.purple]),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text('🎁 برای کسی هدیه بفرست و خوشحالش کن',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                ),
+              ),
+              row,
             ],
           );
         },

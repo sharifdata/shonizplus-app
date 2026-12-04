@@ -9,9 +9,14 @@ import 'core/config.dart';
 import 'core/storage.dart';
 import 'data/stores.dart';
 import 'games/game_stats.dart';
+import 'play/gift.dart';
+import 'play/play_api.dart';
+import 'play/progress.dart';
 import 'services/notifications.dart';
+import 'ui/screens/player_screen.dart';
 import 'ui/screens/shell.dart';
 import 'ui/theme.dart';
+import 'ui/widgets/fun.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -21,13 +26,36 @@ Future<void> main() async {
   await Prefs.init();
   await LocalStore.init();
   await Api.I.init();
+  Progress.I.load();
+  Gift.I.load();
   GameStats.load();
   await auth.load();
+  await Progress.I.dailyVisit();
+  _watchLogin();
   await Future.wait([catalog.loadCache(), cart.loadCache()]);
   try {
     await Notifications.init();
   } catch (_) {}
   runApp(const ShonizApp());
+}
+
+/// After login: send offline game scores and sync the player's nickname/avatar.
+void _watchLogin() {
+  var was = auth.loggedIn;
+  void onAuth() {
+    final now = auth.loggedIn;
+    if (now && !was) {
+      unawaited(PlayApi.flushQueue());
+      unawaited(syncPlayerProfile());
+    }
+    was = now;
+  }
+
+  auth.addListener(onAuth);
+  if (was) {
+    unawaited(PlayApi.flushQueue());
+    unawaited(syncPlayerProfile());
+  }
 }
 
 class ShonizApp extends StatelessWidget {
@@ -53,7 +81,7 @@ class ShonizApp extends StatelessWidget {
           data: MediaQuery.of(context).copyWith(
             textScaler: MediaQuery.of(context).textScaler.clamp(maxScaleFactor: 1.25),
           ),
-          child: child ?? const SizedBox.shrink(),
+          child: CelebrationHost(child: child ?? const SizedBox.shrink()),
         ),
       ),
       home: const SplashGate(),
@@ -120,7 +148,7 @@ class _SplashGateState extends State<SplashGate> {
             ),
             const SizedBox(height: 6),
             Text(
-              'خرید آنلاین محصولات شونیز',
+              'بازی کن • هدیه بده • خوشحال کن',
               style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14),
             ),
             const SizedBox(height: 40),

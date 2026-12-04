@@ -8,10 +8,14 @@ import '../../core/storage.dart';
 import '../../data/models.dart';
 import '../../data/stores.dart';
 import '../../games/game_stats.dart';
+import '../../play/share.dart';
 import '../widgets/common.dart';
+import '../widgets/player_card.dart';
 import 'address_form_screen.dart';
 import 'city_picker_screen.dart';
 import 'inbox_screen.dart';
+import 'leaderboard_screen.dart';
+import 'player_screen.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
 
@@ -226,6 +230,26 @@ class _CommonMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phones = asMapList(catalog.siteInfo['phones']);
+    return Column(
+      children: [
+        const PlayerCard(),
+        const SizedBox(height: 12),
+        Card(
+          child: Column(
+            children: [
+              _Item(Icons.emoji_events_outlined, 'جدول قهرمانان', () => push(context, const LeaderboardScreen())),
+              _Item(Icons.military_tech_outlined, 'نشان‌ها و مأموریت‌ها', () => push(context, const PlayerScreen())),
+              _Item(Icons.person_add_alt_1_outlined, 'دعوت دوستان', () => shareInvite(context)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _commonCard(context, phones),
+      ],
+    );
+  }
+
+  Widget _commonCard(BuildContext context, List<Map<String, dynamic>> phones) {
     return Card(
       child: Column(
         children: [

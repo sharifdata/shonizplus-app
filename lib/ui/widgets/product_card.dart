@@ -4,13 +4,15 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../data/models.dart';
 import '../../data/stores.dart';
+import '../../play/progress.dart';
 import '../screens/product_screen.dart';
 import 'common.dart';
 
 Future<void> addToCart(BuildContext context, int variantId, {int quantity = 1}) async {
   try {
     await cart.add(variantId, quantity: quantity);
-    if (context.mounted) toast(context, 'به سبد خرید اضافه شد');
+    if (context.mounted) toast(context, 'به سبد خرید اضافه شد 🛒');
+    await Progress.I.addedToCart();
   } catch (e) {
     if (context.mounted) toast(context, errorText(e), error: true);
   }

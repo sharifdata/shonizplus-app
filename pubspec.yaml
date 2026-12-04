@@ -1,7 +1,7 @@
 name: shonizplus_app
 description: Shoniz Plus Android app (native Flutter client for the shonizplus.ir REST API).
 publish_to: "none"
-version: 1.0.1+2
+version: 1.1.0+3
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -20,6 +20,7 @@ dependencies:
   sqflite: ^2.3.2
   cached_network_image: ^3.3.1
   flutter_cache_manager: ^3.3.1
+  share_plus: ^10.1.4
   url_launcher: ^6.2.5
   flutter_local_notifications: ^17.2.0
   flame: ^1.18.0

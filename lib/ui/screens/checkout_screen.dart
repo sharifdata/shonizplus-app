@@ -8,6 +8,7 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../data/models.dart';
 import '../../data/stores.dart';
+import '../../play/gift.dart';
 import '../widgets/common.dart';
 import 'address_form_screen.dart';
 import 'orders_screen.dart';
@@ -352,10 +353,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
       final res = asMap(await Api.I.post('checkout/pay/', {
         if (_gateway != null) 'payment_gateway': _gateway,
         'use_wallet': _useWallet,
-        'order_notes': _notes.text.trim(),
+        'order_notes': Gift.I.orderNotes(_notes.text.trim()),
         if (en(_nationalCode.text).trim().isNotEmpty) 'national_code': en(_nationalCode.text).trim(),
       }));
       final orderId = asInt(res['order_id']);
+      await Gift.I.orderPlaced(orderId);
       final url = res['gateway_redirect_url']?.toString();
       unawaited(cart.refresh());
       if (!mounted) return;
@@ -548,6 +550,7 @@ class _PaymentResultScreenState extends State<PaymentResultScreen> with WidgetsB
     try {
       final r = asMap(await Api.I.get('checkout/result/${widget.orderId}/'));
       if (mounted) setState(() => _result = r);
+      if (asBool(r['is_paid']) || widget.offlineOrder) unawaited(Gift.rewardOrder(widget.orderId));
       unawaited(cart.refresh());
     } catch (_) {
     } finally {
