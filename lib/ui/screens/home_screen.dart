@@ -356,7 +356,7 @@ class _GameBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'بازی کن، سکه جمع کن!',
+                      'برج شکلات: بازی جدید!',
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                     ),
                     const SizedBox(height: 2),
@@ -370,7 +370,7 @@ class _GameBanner extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                child: Text('${fa(3)} بازی', style: const TextStyle(color: Brand.red, fontWeight: FontWeight.w700)),
+                child: Text('${fa(4)} بازی', style: const TextStyle(color: Brand.red, fontWeight: FontWeight.w700)),
               ),
             ],
           ),

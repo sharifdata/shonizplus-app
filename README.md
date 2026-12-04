@@ -19,7 +19,8 @@ Native Flutter app for [shonizplus.ir](https://shonizplus.ir). It talks to the e
 - **Account:** orders with status timeline and "buy again", addresses, wallet and transactions,
   club level and points, profile.
 - **Notifications:** order status changes trigger a local notification and appear in the in-app inbox.
-- **Games (fully offline, Flame engine):** «شکار خوراکی» (catch), «حافظه شونیز» (memory), «ضربه سریع» (tap).
+- **Games (fully offline, Flame engine):** «برج شکلات» (one-tap chocolate stacking), «شکار خوراکی» (catch),
+  «حافظه شونیز» (memory), «ضربه سریع» (tap).
   Each game earns coins stored on the device.
 
 ## Project layout

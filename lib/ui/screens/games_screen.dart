@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/config.dart';
 import '../../core/format.dart';
+import '../../games/choco_tower.dart';
 import '../../games/game_stats.dart';
 import '../../games/memory_game.dart';
 import '../../games/quick_tap.dart';
@@ -51,6 +52,16 @@ class GamesScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          _GameCard(
+            title: 'برج شکلات',
+            subtitle: 'با یک ضربه شکلات‌ها را روی هم بچین؛ دقیق بنداز تا برج بلندتر شود!',
+            icon: Icons.layers_rounded,
+            colors: const [Color(0xFF4A2511), Color(0xFF8B4A22)],
+            best: GameStats.best('choco_tower'),
+            bestLabel: 'بلندترین برج',
+            isNew: true,
+            onTap: () => push(context, const ChocoTowerScreen()),
+          ),
           _GameCard(
             title: 'شکار خوراکی',
             subtitle: 'خوراکی‌های شونیز را با سبد بگیر، از بمب‌ها فرار کن!',
@@ -102,7 +113,10 @@ class _GameCard extends StatelessWidget {
     required this.best,
     required this.bestLabel,
     required this.onTap,
+    this.isNew = false,
   });
+
+  final bool isNew;
 
   final String title;
   final String subtitle;
@@ -138,7 +152,20 @@ class _GameCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                    Row(
+                      children: [
+                        Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                        if (isNew) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                            decoration: BoxDecoration(color: Brand.gold, borderRadius: BorderRadius.circular(10)),
+                            child: const Text('جدید',
+                                style: TextStyle(color: Brand.ink, fontSize: 11, fontWeight: FontWeight.w800)),
+                          ),
+                        ],
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text(subtitle, style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.6)),
                     if (best > 0) ...[

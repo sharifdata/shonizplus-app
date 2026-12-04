@@ -1,7 +1,7 @@
 name: shonizplus_app
 description: Shoniz Plus Android app (native Flutter client for the shonizplus.ir REST API).
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
